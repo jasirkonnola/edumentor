@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/feather-icons"></script>
+
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    padding-top: 80px;
+  }
+
+  .profile-card {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    padding: 40px;
+    max-width: 900px;
+    margin: auto;
+  }
+
+  .profile-header {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 30px;
+  }
+
+  .profile-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  .profile-info h2 {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+
+  .profile-info p {
+    font-size: 16px;
+    color: #444;
+    margin-bottom: 10px;
+  }
+
+  .profile-actions a {
+    margin-right: 10px;
+  }
+
+  .profile-section h5 {
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #333;
+  }
+
+  .profile-section p {
+    margin-bottom: 8px;
+    color: #555;
+  }
+
+  .btn-custom {
+    border-radius: 30px;
+    padding: 8px 20px;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  .social-icons a {
+    font-size: 20px;
+    margin-right: 15px;
+    color: #555;
+    transition: color 0.3s ease;
+  }
+
+  .social-icons a:hover {
+    color: #000;
+  }
+
+  .question-link {
+    font-weight: 600;
+    font-size: 15px;
+    font-style: bold;
+    color: #333;
+    text-decoration: none;
+  }
+
+  .question-link:hover {
+    text-decoration: underline;
+    color: #007bff;
+  }
+
+  .question-card {
+    background-color: #f7f9fc;
+    border-radius: 12px;
+    border: 0.5px solid #000;
+    padding: 15px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+
+  .question-meta {
+    font-size: 10px;
+    color: #888;
+  }
+</style>
+
+<body 
+  style="
+    {% if user.profile.background_image %}
+      background-image: url('{{ user.profile.background_image.url }}');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    {% else %}
+     background: linear-gradient(to right, #FFCF10, #ebedee);
+    {% endif %}
+  "
+>
+  <div class="container">
+    <div class="profile-card">
+      <div class="profile-header">
+        <img src="{{ user.profile.image.url }}" alt="Profile Image" class="profile-avatar">
+        <div class="profile-info">
+          <h2>{{ user.username|title }}</h2>
+          <p>{{ user.profile.bio|default:"No bio added yet." }}</p>
+          <div class="profile-actions">
+            <a href="{% url 'profile_update' %}" class="btn btn-primary btn-custom">Update Profile</a>
+            <a href="{% url 'edubase:question-create' %}" class="btn btn-secondary btn-custom">Ask Queries</a>
+            <a href="{% url 'edubase:question-lists' %}" class="btn btn-outline-dark btn-custom">View Queries</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="row profile-section">
+        <div class="col-md-6">
+          <h5>Contact Info</h5>
+          <p><strong>Email:</strong> {{ user.email }}</p>
+          <p><strong>Phone:</strong> {{ user.profile.phone|default:"Not provided" }}</p>
+        </div>
+      </div>
+
+      <div class="mt-4 social-icons">
+        <h5>Connect</h5>
+        <a href="{{ user.profile.Facebook|default:'#' }}" target="_blank" class="social-link" data-platform="Facebook">
+          <i data-feather="facebook"></i>
+        </a>
+        <a href="{{ user.profile.X|default:'#' }}" target="_blank" class="social-link" data-platform="X">
+          <i data-feather="x"></i>
+        </a>
+        <a href="{{ user.profile.instagram|default:'#' }}" target="_blank" class="social-link" data-platform="Instagram">
+          <i data-feather="instagram"></i>
+        </a>
+        <div id="social-comment" style="margin-top: 10px; color: red; font-weight: bold;"></div>
+      </div>
+
+      <!-- Questions Section -->
+      <div class="mt-5 profile-section">
+        {% if request.user.is_staff or request.user.is_superuser %}
+          <h5>Report Arrived Questions</h5>
+          {% if reported_questions %}
+            {% for question in reported_questions %}
+              <div class="question-card">
+                <a href="{% url 'edubase:question-detail' question.id %}" class="question-link">
+                  {{ question.title }}
+                </a><br>
+                <div class="question-meta">
+                  Reported on {{ question.created_at|date:"F j, Y" }}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p>No reported questions found.</p>
+          {% endif %}
+        {% else %}
+          <h5>My Questions</h5>
+          {% if user_questions %}
+            {% for question in user_questions %}
+              <div class="question-card">
+                <a href="{% url 'edubase:question-detail' question.id %}" class="question-link">
+                  {{ question.title }}
+                </a><br>
+                <div class="question-meta">
+                  Asked on {{ question.created_at|date:"F j, Y" }}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p>You haven't asked any questions yet.</p>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    feather.replace();
+    document.querySelectorAll('.social-link').forEach(link => {
+      link.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        if (href === '#' || href.trim() === '') {
+          e.preventDefault();
+          const platform = this.getAttribute('data-platform');
+          document.getElementById('social-comment').textContent = `${platform} link not provided`;
+        } else {
+          document.getElementById('social-comment').textContent = '';
+        }
+      });
+    });
+  </script>
+</body>
+{% endblock %}
